@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+bun.lock
+# Generated, vendored and test output
+.output
+.tanstack
+.nitro
+src/routeTree.gen.ts
+test-results
+playwright-report
