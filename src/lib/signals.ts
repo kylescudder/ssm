@@ -235,13 +235,19 @@ export function codeRabbitSignal(
 	};
 }
 
-/** ADO votes: 10 approved, 5 approved w/ suggestions, 0 none, -5 waiting for author, -10 rejected. */
+/**
+ * ADO votes: 10 approved, 5 approved w/ suggestions, 0 none, -5 waiting for author, -10 rejected.
+ * A SHIP PR doesn't wait on QA: no QA vote counts as approved, but a QA block still blocks.
+ */
 export function computeStage(
 	cr: CodeRabbitSignal,
 	qaVote: number | null,
+	kind: PrKind | null = null,
 ): Stage {
 	const crApproved = (cr.vote ?? 0) >= 5;
-	if (crApproved && (qaVote ?? 0) >= 5) return "cr_qa_approved";
+	const qa = qaVote ?? 0;
+	const qaDone = kind === "ship" ? qa >= 0 : qa >= 5;
+	if (crApproved && qaDone) return "cr_qa_approved";
 	if (crApproved) return "cr_approved";
 	if (cr.openThreads > 0) return "cr_feedback";
 	if (cr.rateLimited) return "cr_rate_limited";

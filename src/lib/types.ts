@@ -18,7 +18,7 @@ export const STAGES = [
 	{
 		id: "cr_qa_approved",
 		label: "CodeRabbit + QA approved",
-		hint: "Both approved; merge once required checks are green",
+		hint: "Both approved (SHIP needs CodeRabbit only, unless QA blocks); merge once required checks are green",
 	},
 ] as const;
 

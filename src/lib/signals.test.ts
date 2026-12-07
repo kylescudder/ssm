@@ -161,6 +161,22 @@ describe("computeStage", () => {
 		expect(computeStage(sig({ vote: 10 }), 10)).toBe("cr_qa_approved"));
 	it("QA alone does not skip CodeRabbit", () =>
 		expect(computeStage(sig({ vote: 0 }), 10)).toBe("raised"));
+	it("SHIP skips QA once CodeRabbit approves", () =>
+		expect(computeStage(sig({ vote: 10 }), null, "ship")).toBe(
+			"cr_qa_approved",
+		));
+	it("SHIP still needs CodeRabbit", () =>
+		expect(computeStage(sig({ vote: 0 }), null, "ship")).toBe("raised"));
+	it("SHIP with a QA reviewer who hasn't voted is approved", () =>
+		expect(computeStage(sig({ vote: 10 }), 0, "ship")).toBe("cr_qa_approved"));
+	it("SHIP is blocked when QA rejects or waits for author", () => {
+		expect(computeStage(sig({ vote: 10 }), -10, "ship")).toBe("cr_approved");
+		expect(computeStage(sig({ vote: 10 }), -5, "ship")).toBe("cr_approved");
+	});
+	it("SHOW and ASK still wait on QA", () => {
+		expect(computeStage(sig({ vote: 10 }), null, "show")).toBe("cr_approved");
+		expect(computeStage(sig({ vote: 10 }), null, "ask")).toBe("cr_approved");
+	});
 });
 
 describe("extractKind", () => {

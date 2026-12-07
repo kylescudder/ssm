@@ -285,7 +285,10 @@ function nextFor(pr: PrView, now: number): Next {
 	if (checks.some((c) => c.state === "running"))
 		return { type: "wait", label: "Checks running" };
 	if (pr.stage === "cr_approved")
-		return { type: "wait", label: "Waiting on QA" };
+		return {
+			type: "wait",
+			label: (pr.qaVote ?? 0) < 0 ? "QA blocked" : "Waiting on QA",
+		};
 	return { type: "wait", label: "Waiting on CodeRabbit" };
 }
 
@@ -374,13 +377,15 @@ function PeopleCell({ pr }: { pr: PrView }) {
 	const others = pr.reviewers.filter((r) => r.role === "other" && r.vote > 0);
 	const q = pr.qaVote;
 	const [text, tone] =
-		q == null
-			? ["No QA", "text-dim"]
-			: q >= 5
-				? ["QA approved", "text-go"]
-				: q < 0
-					? ["QA bounced", "text-flag"]
-					: ["QA pending", "text-chalk/70"];
+		pr.kind === "ship" && (q ?? 0) === 0
+			? ["No QA (SHIP)", "text-dim"]
+			: q == null
+				? ["No QA", "text-dim"]
+				: q >= 5
+					? ["QA approved", "text-go"]
+					: q < 0
+						? ["QA bounced", "text-flag"]
+						: ["QA pending", "text-chalk/70"];
 	return (
 		<span className="flex items-center gap-2 text-[13px]">
 			<span className={tone}>{text}</span>
@@ -1245,7 +1250,7 @@ function ReadyStrip({ items }: { items: ReturnType<typeof readyToMerge> }) {
 						: `${items.length} PRs ready to merge`}
 				</span>
 				<span className="hidden text-[13px] text-dim sm:inline">
-					CodeRabbit and QA approved, required checks green
+					CodeRabbit and QA (unless SHIP) approved, required checks green
 				</span>
 			</h2>
 			<ul className="divide-y divide-go/15">

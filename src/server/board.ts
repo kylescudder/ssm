@@ -165,6 +165,7 @@ async function buildPrView(
 	const crVote = maxVote(reviewers, "coderabbit");
 	const qaVote = maxVote(reviewers, "qa");
 	const codeRabbit = codeRabbitSignal(ths, crVote, env.ado.coderabbitMatch);
+	const { kind, rest: shortTitle } = extractKind(pr.title);
 	const branch = (ref: string) => ref.replace(/^refs\/heads\//, "");
 	return {
 		id: pr.pullRequestId,
@@ -172,8 +173,8 @@ async function buildPrView(
 		repoName: pr.repository.name,
 		projectId: pr.repository.project.id,
 		title: pr.title,
-		shortTitle: extractKind(pr.title).rest,
-		kind: extractKind(pr.title).kind,
+		shortTitle,
+		kind,
 		url: ado.prUrl(pr.repository.name, pr.pullRequestId),
 		author: pr.createdBy.displayName,
 		isDraft: pr.isDraft,
@@ -198,7 +199,7 @@ async function buildPrView(
 		ackThreadIds: chatter.map((t) => t.id),
 		autoResolved,
 		checks: await toChecks(evals),
-		stage: computeStage(codeRabbit, qaVote),
+		stage: computeStage(codeRabbit, qaVote, kind),
 	};
 }
 
