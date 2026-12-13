@@ -2,8 +2,10 @@ import type { QueryClient } from "@tanstack/react-query";
 import {
 	createRootRouteWithContext,
 	HeadContent,
+	Link,
 	Scripts,
 } from "@tanstack/react-router";
+import { PaddockShell } from "@/components/PaddockShell";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 
@@ -26,8 +28,29 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 			],
 		}),
 		shellComponent: RootDocument,
+		notFoundComponent: NotFound,
 	},
 );
+
+function NotFound() {
+	return (
+		<PaddockShell>
+			<main className="sign-in-page">
+				<div className="eyebrow">SHIT SHOW MANAGER</div>
+				<h1>This page doesn't exist.</h1>
+				<p>
+					Nothing lives at this address. Every PR and ticket is on the board.
+				</p>
+				<Link
+					to="/"
+					className="inline-flex h-10 items-center rounded-md border border-line bg-panel px-4 text-sm font-medium text-chalk transition-colors hover:border-dim"
+				>
+					Back to the board
+				</Link>
+			</main>
+		</PaddockShell>
+	);
+}
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	return (
